@@ -70,6 +70,7 @@ struct Evaluation {
     bool outside_polar_range{};
 };
 
+// Shared models must support concurrent read-only calls from independent runs.
 // Called for each integration stage. Equal inputs must give equal outputs.
 struct LoadModel {
     virtual ~LoadModel() = default;
@@ -89,6 +90,7 @@ struct Step {
 
 using Result = std::variant<Step, Error>;
 
+// advance must be reentrant across independent states. The host orders ticks.
 // Caller owns all arguments. See docs/design.md for ordering and validation.
 struct FlightDynamics {
     virtual ~FlightDynamics() = default;

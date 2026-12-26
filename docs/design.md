@@ -2,7 +2,7 @@
 
 FPVSim is a fixed-wing RC flight simulator for first-person flying. The same C++ physics core must run in a browser through WebAssembly and in a native test executable.
 
-**Status** — Initial design proposal. C++ and browser support are project requirements. The solver, numerical settings and validation targets below are proposed choices. The C++ interfaces and a wiring test are available. The numerical solver and physical validation are pending.
+**Status** — Initial design proposal. C++, native multithreading from the first build, and eventual browser support are project requirements. The solver, numerical settings and validation targets below are proposed choices. The C++ interfaces and a wiring test are available. The numerical solver and physical validation are pending.
 
 ## First milestone
 
@@ -17,7 +17,7 @@ The first runnable test should be simpler still. Drop a body with constant quadr
 | Build a custom six-degree-of-freedom solver and distributed aerodynamic model | We want local airflow, chord, control deflection and propeller wash to vary along each surface. Owning the integrator also makes it easy to test force application in isolation. We take responsibility for verifying the equations and integration. |
 | Use JSBSim as an optional development reference | JSBSim supports multidimensional coefficient tables. Low Reynolds numbers alone do not rule it out. Revisit using its dynamics if the custom solver cannot meet the verification targets. Keep comparisons outside the browser build. |
 | Build the C++20 core natively first. Target Emscripten later | Keep rendering, browser APIs, input devices, file access and wall-clock time outside the core. A failing flight should be reproducible without a display or transmitter. |
-| Defer browser integration. Plan for single-threaded execution and WebGL 2 | Measure the cost of physics and rendering separately before adding workers or shared memory. |
+| Use `std::thread` in the native host from the start | Run independent flights and test cases concurrently. Keep thread scheduling outside the integrator so each trajectory remains reproducible. |
 | Store aircraft definitions in versioned JSON | Keep mass, inertia, center of gravity, surface geometry, control limits, polar references and propulsion data independent of the visual mesh. Validate units, positive mass, physically consistent inertia and table ranges on load. |
 
 ### Simulation boundary
@@ -28,6 +28,14 @@ The host maps calibrated transmitter channels to commands and assigns each comma
 - Start with double precision, constant gravity and a flat, nonrotating Earth. Use classical RK4 at a provisional 240 Hz for smooth flight. Recompute state-dependent loads at every RK4 stage and hold pilot commands constant within a tick.
 - Sample browser gamepads once per frame. Support axis assignment, reversal, center and endpoint calibration, and a separate unipolar throttle. Pause on transmitter loss or tab suspension and discard suspended wall time on resume.
 - Record the aircraft and data versions, initial state, timestep, environment, random seed and tick-indexed commands. Replay the same inputs at different display rates. Compare states at equal ticks.
+
+### Thread ownership
+
+- The host owns worker lifetimes. For interactive flight, use a dedicated physics worker alongside the UI thread. For batch runs, distribute independent flights across workers. Reuse workers across ticks.
+- Each trajectory has one writer. Deliver inputs by tick through a synchronized queue and publish completed snapshots by value. Readers never access a state being updated. Stop accepting work before joining workers and releasing shared data.
+- Calls to `advance` on independent states may overlap. Shared solver and model implementations must be reentrant. Keep mutable scratch storage private to each call or worker. Share read-only aircraft data and polar tables.
+- Keep successive ticks and dependent RK4 stages ordered. If section loads are parallelized later, combine them in a fixed order and compare against serial replay.
+- Browser integration stays deferred. Plan for [Emscripten pthreads](https://emscripten.org/docs/porting/pthreads.html) with `-pthread` at compile and link time, cross-origin isolation (COOP/COEP) for shared memory, and no blocking waits or joins on the browser UI thread.
 
 ### C++ flight dynamics interface
 
@@ -62,12 +70,12 @@ The first interface covers one rigid body, instantaneous controls and a uniform 
 
 **Contract test**
 
-The test uses a stub solver and a probe model to check host wiring, stale input rejection and error propagation. It performs no physics verification. Run from the repository root with GCC.
+The test uses a stub solver and a probe model to check host wiring, stale input rejection and error propagation. Two synchronized native workers also exercise the shared stub with separate tick ranges and opposite diagnostic flags. This checks the interface only. It performs no physics verification. Run from the repository root with GCC.
 
-Keep the core usable without exceptions, RTTI, threads or OS services. Use fixed-width integers for ticks and explicit field conversion for future bindings. Never assume that pointers or long integers are 64 bits. Keep allocations and blocking I/O out of the step loop. The native test exercises a subset of these constraints. Actual WebAssembly compatibility remains unverified until the deferred build and replay tests run.
+Use standard C++ threading and leave RTTI and exceptions at compiler defaults. Keep OS-specific services outside the core. Use fixed-width integers for ticks and explicit field conversion for future bindings. Never assume that pointers or long integers are 64 bits. Keep allocations and blocking I/O out of the step loop. The native test exercises a subset of these constraints. Actual WebAssembly compatibility remains unverified until the deferred build and replay tests run.
 
 ```sh
-g++ -std=c++20 -Wall -Wextra -Wconversion -Werror -pedantic -fno-exceptions -fno-rtti -Iinclude tests/flight_dynamics_contract.cpp -o /tmp/fpv-contract
+g++ -std=c++20 -Wall -Wextra -Wconversion -Werror -pedantic -pthread -Iinclude tests/flight_dynamics_contract.cpp -o /tmp/fpv-contract
 /tmp/fpv-contract
 ```
 
