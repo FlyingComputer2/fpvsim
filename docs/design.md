@@ -2,11 +2,11 @@
 
 FPVSim is a fixed-wing RC flight simulator for first-person flying. The same C++ physics core must run in a browser through WebAssembly and in a native test executable.
 
-**Status** — Initial design proposal. C++ and browser support are project requirements. The solver, numerical settings and validation targets below are proposed choices. No implementation or validation results exist yet.
+**Status** — Initial design proposal. C++ and browser support are project requirements. The solver, numerical settings and validation targets below are proposed choices. The C++ interfaces and a wiring test are available. The numerical solver and physical validation are pending.
 
 ## First milestone
 
-Fly one electric trainer in a headless simulation. Start from a documented trim condition, apply recorded control inputs, and compare the resulting motion across native and WebAssembly builds. Start airborne so that landing gear and terrain contact cannot mask flight dynamics errors.
+Fly one electric trainer in a headless simulation. Start from a documented trim condition, apply recorded control inputs, and compare the resulting motion across native runs. Defer WebAssembly builds and cross-platform comparisons until the native solver is verified. Start airborne so that landing gear and terrain contact cannot mask flight dynamics errors.
 
 The first runnable test should be simpler still. Drop a body with constant quadratic drag and check its velocity at every tick against the analytical solution below. This exercises the complete path from force evaluation to state recording before any airfoil data is needed.
 
@@ -16,8 +16,8 @@ The first runnable test should be simpler still. Drop a body with constant quadr
 | --- | --- |
 | Build a custom six-degree-of-freedom solver and distributed aerodynamic model | We want local airflow, chord, control deflection and propeller wash to vary along each surface. Owning the integrator also makes it easy to test force application in isolation. We take responsibility for verifying the equations and integration. |
 | Use JSBSim as an optional development reference | JSBSim supports multidimensional coefficient tables. Low Reynolds numbers alone do not rule it out. Revisit using its dynamics if the custom solver cannot meet the verification targets. Keep comparisons outside the browser build. |
-| Build the same C++20 core with CMake for native and Emscripten targets | Keep rendering, browser APIs, input devices, file access and wall-clock time outside the core. A failing flight should be reproducible without a display or transmitter. |
-| Start with a single-threaded browser build and WebGL 2 | Measure the cost of physics and rendering separately before adding workers or shared memory. |
+| Build the C++20 core natively first. Target Emscripten later | Keep rendering, browser APIs, input devices, file access and wall-clock time outside the core. A failing flight should be reproducible without a display or transmitter. |
+| Defer browser integration. Plan for single-threaded execution and WebGL 2 | Measure the cost of physics and rendering separately before adding workers or shared memory. |
 | Store aircraft definitions in versioned JSON | Keep mass, inertia, center of gravity, surface geometry, control limits, polar references and propulsion data independent of the visual mesh. Validate units, positive mass, physically consistent inertia and table ranges on load. |
 
 ### Simulation boundary
@@ -28,6 +28,48 @@ The host maps calibrated transmitter channels to commands and assigns each comma
 - Start with double precision, constant gravity and a flat, nonrotating Earth. Use classical RK4 at a provisional 240 Hz for smooth flight. Recompute state-dependent loads at every RK4 stage and hold pilot commands constant within a tick.
 - Sample browser gamepads once per frame. Support axis assignment, reversal, center and endpoint calibration, and a separate unipolar throttle. Pause on transmitter loss or tab suspension and discard suspended wall time on resume.
 - Record the aircraft and data versions, initial state, timestep, environment, random seed and tick-indexed commands. Replay the same inputs at different display rates. Compare states at equal ticks.
+
+### C++ flight dynamics interface
+
+[Public header](../include/fpvsim/flight_dynamics.hpp) · [Executable contract example](../tests/flight_dynamics_contract.cpp)
+
+The native host and future browser host share one C++ call. A browser adapter translates device events to inputs and snapshots to rendering data. Keep C++ virtual objects and variants inside the compiled module. Their memory layout is not a JavaScript ABI.
+
+```cpp
+auto result = solver.advance(settings, state, input, model);
+if (const auto* step = std::get_if<fpvsim::Step>(&result)) {
+    state = step->next;
+    // Record step->outside_polar_range alongside the new snapshot.
+} else {
+    // Keep the last good state and report std::get<fpvsim::Error>(result).
+}
+```
+
+| Boundary | Contract |
+| --- | --- |
+| Host → `FlightDynamics::advance` | Supply immutable settings, current state, one input for the current tick and a load model. The host owns all arguments. The solver retains no references or hidden simulation state. Reset by restoring the initial state and replay configuration. |
+| Solver → `LoadModel::evaluate` | Supply the trial motion, absolute simulation time in seconds, controls and uniform atmosphere at each integration stage. Return combined aerodynamic and propulsion loads in body axes about the CG. Aircraft-specific geometry, mixing and polar tables belong to the model. |
+| Solver → host | Return either a complete next snapshot at tick n+1 with a polar coverage flag, or an error. Commit only successful steps. Multiple trial evaluations must never advance a clock, consume random numbers or mutate a model. |
+
+**Step semantics**
+
+1. Keep settings and model fixed for a run. Require finite values, positive mass and step size, a positive-definite symmetric inertia tensor and a unit attitude. The off-diagonal inertia fields are signed matrix entries. Reject a tick mismatch, tick overflow, invalid controls, negative density or gravity, and nonpositive viscosity. Reject invalid inputs before evaluating loads.
+2. Interpret input tick n as the interval starting at n × step_s. For RK4, evaluate at offsets 0, ½, ½ and 1 step with the corresponding trial motion. The two midpoint states can differ. Use the same controls and environment for all four calls.
+3. Add external body loads once per stage to model loads. Rotate the combined force to NED, divide by mass and add gravity once along down. Use the full body inertia for rotational dynamics. For prescribed-load benchmarks use a zero model and supply the loads through `Input::external`.
+4. Propagate a model error immediately. Reject nonfinite stage results with `numerical_failure`. Normalize the final quaternion and combine coverage warnings across stages. A coverage warning preserves the trajectory but disqualifies that tick from aerodynamic accuracy claims.
+
+The first interface covers one rigid body, instantaneous controls and a uniform environment. Before adding servo lag, motor inertia, battery discharge or dynamic stall, extend the snapshot and stage equations with their state so checkpoint replay remains reproducible. Flight-log actuator deflections will need a separate input path that bypasses mixing.
+
+**Contract test**
+
+The test uses a stub solver and a probe model to check host wiring, stale input rejection and error propagation. It performs no physics verification. Run from the repository root with GCC.
+
+Keep the core usable without exceptions, RTTI, threads or OS services. Use fixed-width integers for ticks and explicit field conversion for future bindings. Never assume that pointers or long integers are 64 bits. Keep allocations and blocking I/O out of the step loop. The native test exercises a subset of these constraints. Actual WebAssembly compatibility remains unverified until the deferred build and replay tests run.
+
+```sh
+g++ -std=c++20 -Wall -Wextra -Wconversion -Werror -pedantic -fno-exceptions -fno-rtti -Iinclude tests/flight_dynamics_contract.cpp -o /tmp/fpv-contract
+/tmp/fpv-contract
+```
 
 ## RC-scale aerodynamics
 
@@ -67,9 +109,9 @@ Verification asks whether the code solves the specified equations. Validation as
 | Section loads | With fixed coefficients, doubling speed quadruples loads. Mirrored sections cancel roll and yaw in symmetric flow. Matching wind and translation produces zero load without rotation or induced flow. |
 | Time convergence | Run smooth cases at 60, 120, 240, 480 and 960 Hz to a common end time. Expect roughly 16-fold error reduction per timestep halving for RK4 before roundoff dominates. Test contact and discontinuities separately. |
 | Spanwise convergence | Double sections per half-wing from 4 through 64 at fixed timestep. Compare integrated lift, drag and moments for trim and asymmetric control inputs. Refine further if results still change materially. |
-| Cross-platform replay | Run identical fixtures natively and in browser WASM. Report peak and RMS errors by quantity, the first failing tick and the inputs needed to reproduce it. Use absolute tolerances near zero and relative tolerances elsewhere. |
+| Cross-platform replay (deferred) | Run identical fixtures natively and in browser WASM. Report peak and RMS errors by quantity, the first failing tick and the inputs needed to reproduce it. Use absolute tolerances near zero and relative tolerances elsewhere. |
 
-Run analytical tests and a short cross-platform replay on each pull request. Keep longer convergence sweeps and reference comparisons reproducible offline. Record per-case tolerances and reference versions alongside fixtures. Select the production tick rate and section count after measuring convergence and browser frame time.
+As the solver comes online, run native analytical tests and replay on each pull request. Add cross-platform replay when browser work resumes. Keep longer convergence sweeps and reference comparisons reproducible offline. Record per-case tolerances and reference versions alongside fixtures. Select the production tick rate and section count after measuring convergence and browser frame time.
 
 ### Independent comparisons
 
