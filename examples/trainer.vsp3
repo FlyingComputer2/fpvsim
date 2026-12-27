@@ -1,0 +1,402 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Vsp_Geometry>
+  <Version>5</Version>
+  <Vehicle>
+    <ParmContainer>
+      <Name>FPVSim Trainer</Name>
+    </ParmContainer>
+    <Geom>
+      <ParmContainer>
+        <Name>Fuselage</Name>
+        <XForm>
+          <X_Rel_Location Value="-0.25" />
+          <Y_Rel_Location Value="0" />
+          <Z_Rel_Location Value="-0.035" />
+          <X_Rel_Rotation Value="0" />
+          <Origin Value="0" />
+        </XForm>
+        <Mass_Props>
+          <Density Value="28" />
+          <Shell_Flag Value="0" />
+        </Mass_Props>
+        <Sym>
+          <Sym_Planar_Flag Value="0" />
+        </Sym>
+        <Design>
+          <Length Value="1.0" />
+          <FineRatio Value="8.333333333333334" />
+        </Design>
+      </ParmContainer>
+      <GeomBase>
+        <TypeName>Pod</TypeName>
+        <TypeID>3</TypeID>
+        <TypeFixed>1</TypeFixed>
+        <ParentID>NONE</ParentID>
+      </GeomBase>
+      <Geom>
+        <Set_List>1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, </Set_List>
+        <SubSurfaces />
+      </Geom>
+    </Geom>
+    <Geom>
+      <ParmContainer>
+        <Name>Wing</Name>
+        <XForm>
+          <X_Rel_Location Value="0" />
+          <Y_Rel_Location Value="0" />
+          <Z_Rel_Location Value="0" />
+          <X_Rel_Rotation Value="0" />
+          <Origin Value="0" />
+        </XForm>
+        <Mass_Props>
+          <Density Value="28" />
+          <Shell_Flag Value="0" />
+        </Mass_Props>
+        <Sym>
+          <Sym_Planar_Flag Value="2" />
+        </Sym>
+      </ParmContainer>
+      <GeomBase>
+        <TypeName>Wing</TypeName>
+        <TypeID>5</TypeID>
+        <TypeFixed>1</TypeFixed>
+        <ParentID>NONE</ParentID>
+      </GeomBase>
+      <Geom>
+        <Set_List>1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, </Set_List>
+        <SubSurfaces>
+          <SubSurface>
+            <ParmContainer>
+              <Name>Aileron</Name>
+              <SubSurface>
+                <MainSurfIndx Value="0" />
+              </SubSurface>
+              <SS_Control>
+                <EtaFlag Value="1" />
+                <EtaStart Value="0.48" />
+                <EtaEnd Value="0.96" />
+                <LE_Flag Value="0" />
+                <Abs_Rel_Flag Value="1" />
+                <SE_Const_Flag Value="1" />
+                <Length_C_Start Value="0.25" />
+                <Length_C_End Value="0.25" />
+              </SS_Control>
+            </ParmContainer>
+            <SubSurfaceInfo>
+              <Type>3</Type>
+            </SubSurfaceInfo>
+          </SubSurface>
+        </SubSurfaces>
+      </Geom>
+      <WingGeom>
+        <ParmContainer />
+        <XSecSurf>
+          <XSec>
+            <ParmContainer>
+              <XSec>
+                <Span Value="0.6" />
+                <Root_Chord Value="0.22" />
+                <Tip_Chord Value="0.22" />
+                <Sweep Value="4" />
+                <Sweep_Location Value="0" />
+                <Dihedral Value="3" />
+              </XSec>
+            </ParmContainer>
+            <XSec>
+              <Type>2</Type>
+              <GroupName>XSec</GroupName>
+              <DriverGroup>
+                <ChoiceVec>1, 5, 6, </ChoiceVec>
+              </DriverGroup>
+              <XSecCurve>
+                <ParmContainer>
+                  <XSecCurve>
+                    <Chord Value="0.22" />
+                    <Camber Value="0.02" />
+                    <CamberLoc Value="0.4" />
+                    <ThickChord Value="0.12" />
+                  </XSecCurve>
+                </ParmContainer>
+                <XSecCurve>
+                  <Type>7</Type>
+                </XSecCurve>
+              </XSecCurve>
+            </XSec>
+          </XSec>
+          <XSec>
+            <ParmContainer>
+              <XSec>
+                <Span Value="0.6" />
+                <Root_Chord Value="0.22" />
+                <Tip_Chord Value="0.16" />
+                <Sweep Value="4" />
+                <Sweep_Location Value="0" />
+                <Dihedral Value="3" />
+              </XSec>
+            </ParmContainer>
+            <XSec>
+              <Type>2</Type>
+              <GroupName>XSec</GroupName>
+              <DriverGroup>
+                <ChoiceVec>1, 5, 6, </ChoiceVec>
+              </DriverGroup>
+              <XSecCurve>
+                <ParmContainer>
+                  <XSecCurve>
+                    <Chord Value="0.16" />
+                    <Camber Value="0.02" />
+                    <CamberLoc Value="0.4" />
+                    <ThickChord Value="0.12" />
+                  </XSecCurve>
+                </ParmContainer>
+                <XSecCurve>
+                  <Type>7</Type>
+                </XSecCurve>
+              </XSecCurve>
+            </XSec>
+          </XSec>
+        </XSecSurf>
+      </WingGeom>
+    </Geom>
+    <Geom>
+      <ParmContainer>
+        <Name>Tail</Name>
+        <XForm>
+          <X_Rel_Location Value="0.55" />
+          <Y_Rel_Location Value="0" />
+          <Z_Rel_Location Value="-0.025" />
+          <X_Rel_Rotation Value="0" />
+          <Origin Value="0" />
+        </XForm>
+        <Mass_Props>
+          <Density Value="20" />
+          <Shell_Flag Value="0" />
+        </Mass_Props>
+        <Sym>
+          <Sym_Planar_Flag Value="2" />
+        </Sym>
+      </ParmContainer>
+      <GeomBase>
+        <TypeName>Wing</TypeName>
+        <TypeID>5</TypeID>
+        <TypeFixed>1</TypeFixed>
+        <ParentID>NONE</ParentID>
+      </GeomBase>
+      <Geom>
+        <Set_List>1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, </Set_List>
+        <SubSurfaces>
+          <SubSurface>
+            <ParmContainer>
+              <Name>Elevator</Name>
+              <SubSurface>
+                <MainSurfIndx Value="0" />
+              </SubSurface>
+              <SS_Control>
+                <EtaFlag Value="1" />
+                <EtaStart Value="0.1" />
+                <EtaEnd Value="0.98" />
+                <LE_Flag Value="0" />
+                <Abs_Rel_Flag Value="1" />
+                <SE_Const_Flag Value="1" />
+                <Length_C_Start Value="0.30000000000000004" />
+                <Length_C_End Value="0.30000000000000004" />
+              </SS_Control>
+            </ParmContainer>
+            <SubSurfaceInfo>
+              <Type>3</Type>
+            </SubSurfaceInfo>
+          </SubSurface>
+        </SubSurfaces>
+      </Geom>
+      <WingGeom>
+        <ParmContainer />
+        <XSecSurf>
+          <XSec>
+            <ParmContainer>
+              <XSec>
+                <Span Value="0.235" />
+                <Root_Chord Value="0.14" />
+                <Tip_Chord Value="0.14" />
+                <Sweep Value="5" />
+                <Sweep_Location Value="0" />
+                <Dihedral Value="0" />
+              </XSec>
+            </ParmContainer>
+            <XSec>
+              <Type>2</Type>
+              <GroupName>XSec</GroupName>
+              <DriverGroup>
+                <ChoiceVec>1, 5, 6, </ChoiceVec>
+              </DriverGroup>
+              <XSecCurve>
+                <ParmContainer>
+                  <XSecCurve>
+                    <Chord Value="0.14" />
+                    <Camber Value="0.0" />
+                    <CamberLoc Value="0.4" />
+                    <ThickChord Value="0.1" />
+                  </XSecCurve>
+                </ParmContainer>
+                <XSecCurve>
+                  <Type>7</Type>
+                </XSecCurve>
+              </XSecCurve>
+            </XSec>
+          </XSec>
+          <XSec>
+            <ParmContainer>
+              <XSec>
+                <Span Value="0.235" />
+                <Root_Chord Value="0.14" />
+                <Tip_Chord Value="0.11" />
+                <Sweep Value="5" />
+                <Sweep_Location Value="0" />
+                <Dihedral Value="0" />
+              </XSec>
+            </ParmContainer>
+            <XSec>
+              <Type>2</Type>
+              <GroupName>XSec</GroupName>
+              <DriverGroup>
+                <ChoiceVec>1, 5, 6, </ChoiceVec>
+              </DriverGroup>
+              <XSecCurve>
+                <ParmContainer>
+                  <XSecCurve>
+                    <Chord Value="0.11" />
+                    <Camber Value="0.0" />
+                    <CamberLoc Value="0.4" />
+                    <ThickChord Value="0.1" />
+                  </XSecCurve>
+                </ParmContainer>
+                <XSecCurve>
+                  <Type>7</Type>
+                </XSecCurve>
+              </XSecCurve>
+            </XSec>
+          </XSec>
+        </XSecSurf>
+      </WingGeom>
+    </Geom>
+    <Geom>
+      <ParmContainer>
+        <Name>Fin</Name>
+        <XForm>
+          <X_Rel_Location Value="0.5" />
+          <Y_Rel_Location Value="0" />
+          <Z_Rel_Location Value="-0.025" />
+          <X_Rel_Rotation Value="90" />
+          <Origin Value="0" />
+        </XForm>
+        <Mass_Props>
+          <Density Value="20" />
+          <Shell_Flag Value="0" />
+        </Mass_Props>
+        <Sym>
+          <Sym_Planar_Flag Value="0" />
+        </Sym>
+      </ParmContainer>
+      <GeomBase>
+        <TypeName>Wing</TypeName>
+        <TypeID>5</TypeID>
+        <TypeFixed>1</TypeFixed>
+        <ParentID>NONE</ParentID>
+      </GeomBase>
+      <Geom>
+        <Set_List>1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, </Set_List>
+        <SubSurfaces>
+          <SubSurface>
+            <ParmContainer>
+              <Name>Rudder</Name>
+              <SubSurface>
+                <MainSurfIndx Value="0" />
+              </SubSurface>
+              <SS_Control>
+                <EtaFlag Value="1" />
+                <EtaStart Value="0.22" />
+                <EtaEnd Value="0.98" />
+                <LE_Flag Value="0" />
+                <Abs_Rel_Flag Value="1" />
+                <SE_Const_Flag Value="1" />
+                <Length_C_Start Value="0.31999999999999995" />
+                <Length_C_End Value="0.31999999999999995" />
+              </SS_Control>
+            </ParmContainer>
+            <SubSurfaceInfo>
+              <Type>3</Type>
+            </SubSurfaceInfo>
+          </SubSurface>
+        </SubSurfaces>
+      </Geom>
+      <WingGeom>
+        <ParmContainer />
+        <XSecSurf>
+          <XSec>
+            <ParmContainer>
+              <XSec>
+                <Span Value="0.2" />
+                <Root_Chord Value="0.19" />
+                <Tip_Chord Value="0.19" />
+                <Sweep Value="25" />
+                <Sweep_Location Value="0" />
+                <Dihedral Value="0" />
+              </XSec>
+            </ParmContainer>
+            <XSec>
+              <Type>2</Type>
+              <GroupName>XSec</GroupName>
+              <DriverGroup>
+                <ChoiceVec>1, 5, 6, </ChoiceVec>
+              </DriverGroup>
+              <XSecCurve>
+                <ParmContainer>
+                  <XSecCurve>
+                    <Chord Value="0.19" />
+                    <Camber Value="0.0" />
+                    <CamberLoc Value="0.4" />
+                    <ThickChord Value="0.1" />
+                  </XSecCurve>
+                </ParmContainer>
+                <XSecCurve>
+                  <Type>7</Type>
+                </XSecCurve>
+              </XSecCurve>
+            </XSec>
+          </XSec>
+          <XSec>
+            <ParmContainer>
+              <XSec>
+                <Span Value="0.2" />
+                <Root_Chord Value="0.19" />
+                <Tip_Chord Value="0.09" />
+                <Sweep Value="25" />
+                <Sweep_Location Value="0" />
+                <Dihedral Value="0" />
+              </XSec>
+            </ParmContainer>
+            <XSec>
+              <Type>2</Type>
+              <GroupName>XSec</GroupName>
+              <DriverGroup>
+                <ChoiceVec>1, 5, 6, </ChoiceVec>
+              </DriverGroup>
+              <XSecCurve>
+                <ParmContainer>
+                  <XSecCurve>
+                    <Chord Value="0.09" />
+                    <Camber Value="0.0" />
+                    <CamberLoc Value="0.4" />
+                    <ThickChord Value="0.1" />
+                  </XSecCurve>
+                </ParmContainer>
+                <XSecCurve>
+                  <Type>7</Type>
+                </XSecCurve>
+              </XSecCurve>
+            </XSec>
+          </XSec>
+        </XSecSurf>
+      </WingGeom>
+    </Geom>
+  </Vehicle>
+</Vsp_Geometry>

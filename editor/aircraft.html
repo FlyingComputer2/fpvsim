@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FPVSim · Aircraft editor</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f7;color:#17283c;font:14px system-ui}header,nav,.row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}header{background:#112439;padding:13px;color:white}header strong{letter-spacing:1px;font-size:17px}header span{margin-right:auto;color:#b3c8da}button,input,select{border:1px solid #ccd6df;background:white;border-radius:6px;padding:8px;font:inherit;color:#20354b;max-width:100%;min-width:0}button{cursor:pointer;font-weight:550}button:hover,button.active{background:#dbf7ef;color:#07594c;border-color:#39aa94}.primary{background:#087967;color:white;border-color:#087967}main{display:grid;grid-template-columns:210px minmax(0,1fr) 275px;height:calc(100dvh - 64px)}aside{background:white;padding:14px;overflow:auto}h3{font-size:11px;color:#52718a;text-transform:uppercase;letter-spacing:1.4px;margin:8px 0 12px}#list button{display:flex;align-items:center;text-align:left;width:100%;margin:3px 0;gap:8px;overflow-wrap:anywhere;font-size:13px}i{display:block;width:9px;height:9px;border-radius:2px;flex:none}section{position:relative;min-height:0;overflow:hidden;background-color:#eaf0f4;background-image:radial-gradient(#b9c9d5 0.8px,transparent 1px);background-size:18px 18px}canvas{width:100%;height:100%;touch-action:none;display:block}nav,footer{position:absolute;left:12px;right:12px;top:12px}footer{top:auto;bottom:12px;pointer-events:none}footer span{display:inline-block;background:#fffefcde;padding:7px;border-radius:6px}label{display:block;margin:8px 0 4px;color:#496178;font-size:12px}aside input,aside select{width:100%}.row>*{flex:1}.row{flex-wrap:nowrap}hr{border:0;border-top:1px solid #dce4ea;margin:16px 0}small,footer{font-size:12px;color:#455d71;line-height:1.5}small{display:block;margin:7px 0}#status{background:#d7f4ec;color:#115345}#status.error{background:#ffded6;color:#8d281c}#meta{overflow-wrap:anywhere}#list button span{margin-left:auto;color:#966122}#pts button{font-size:12px;margin:2px}#form[hidden]{display:none}
+@media(max-width:850px){main{grid-template-columns:36% 64%;height:auto}section{grid-row:1;grid-column:1/3;height:50dvh}aside{height:47dvh;padding:9px}header span{display:none}header{padding:7px}button,select,input{padding:6px;font-size:12px}nav{left:6px;top:6px}#list button{font-size:11px}}
+</style>
+<header><strong>FPVSim</strong><span>Aircraft editor</span>
+<select id="units" aria-label="STL units"><option value="1">STL · mm</option><option value="1000">STL · m</option><option value="25.4">STL · in</option></select>
+<button class="primary" id="add">+ Import</button><button id="open">Open JSON</button><button id="save">Save JSON</button><button id="clear">New</button></header>
+<input type="file" multiple hidden id="files" accept=".stl,.x_t"><input type="file" hidden id="project" accept=".json"><input type="file" hidden id="replace" accept=".stl">
+<main><aside><h3 id="count">Parts</h3><small id="summary"></small><div id="list"></div></aside>
+<section><canvas id="view"></canvas>
+<nav><button id="fit">Fit</button><button id="topView">Top</button><button id="front">Front</button><button id="iso">3D</button><button id="solo">Isolate</button><button id="wire">Wire</button><button id="zin">+</button><button id="zout">−</button></nav>
+<footer><span id="status"></span><br><span>Drag to orbit · Shift-drag to pan · Scroll to zoom</span></footer></section>
+<aside><h3>Part inspector</h3><small id="intro">Import one STL per part or preview an Onshape Parasolid text file. All processing stays on your device.</small>
+<div id="form" hidden>
+<input id="name" aria-label="Part name"><small id="meta"></small>
+<div class="row"><button id="attach">Attach STL</button><button id="remove">Remove</button></div>
+<hr><h3>Physical properties</h3>
+<label>Material</label><input id="mat" placeholder="e.g. EPP foam">
+<div class="row"><div><label>Density · kg/m³</label><input type="number" id="rho" min="0" step="any"></div><div><label>Mass override · g</label><input type="number" id="mass" min="0" step="any"></div></div>
+<small id="estimate"></small>
+<hr><h3>Surfaces</h3><label>Whole part</label><select id="role"></select>
+<label>Patch class</label><select id="patch"></select>
+<div class="row"><button id="paint">Tag face</button><button id="reset">Clear tags</button></div><small id="tagcount"></small>
+<hr><h3>Placement</h3><label>Translation X / Y / Z · mm</label><div class="row" id="xyz"></div><label>Rotation X / Y / Z · deg</label><div class="row" id="rot"></div>
+<hr><h3>Mate points</h3><input id="ptname" placeholder="Point name"><button id="pick">Pick vertex</button><div id="pts"></div>
+<label>Move this point</label><select id="from"></select><label>Onto another part’s point</label><select id="to"></select><button id="snap" class="primary">Snap position</button>
+<small>Snap translates once. Rotation stays fixed. The first two points on a control define its hinge line.</small>
+</div></aside></main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id), canvas=$('view'),ctx=canvas.getContext('2d')
+const palette={'Unassigned':'#8294a9','Envelope':'#359c90','Control':'#eb913e','Internal':'#5975ab','Propulsion':'#9c66b1','Electronics':'#be5971'}
+for(let id of ['role','patch'])for(let k in palette)$(id).add(new Option(k,k))
+$('patch').value='Envelope'
+const add=(a,b)=>a.map((v,i)=>v+b[i]), sub=(a,b)=>a.map((v,i)=>v-b[i]), mul=(a,s)=>a.map(v=>v*s)
+function turn([x,y,z],[a,b,c]){
+ let u=Math.cos(a),v=Math.sin(a);[y,z]=[u*y-v*z,v*y+u*z]
+ u=Math.cos(b);v=Math.sin(b);[x,z]=[u*x+v*z,-v*x+u*z]
+ u=Math.cos(c);v=Math.sin(c);return [u*x-v*y,v*x+u*y,z]
+}
+let parts=[],sel=-1,mode='',center=[0,0,0],zoom=1,pan=[0,0],yaw=0,pitch=0,solo=false,wire=false,faces=[],points=[],drag=null,demo=true
+const current=()=>parts[sel], world=(p,v)=>add(turn(v,p.rot.map(x=>x*Math.PI/180)),p.xyz)
+function say(t,err=false){$('status').textContent=t;$('status').className=err?'error':''}
+function part(name,source){return {name,source,xyz:[0,0,0],rot:[0,0,0],role:'Unassigned',mat:'',rho:null,mass:null,vertices:[],faces:[],points:[],tags:{},volume:null}}
+function stl(buffer,name,scale){
+ let p=part(name,'STL'),dv=new DataView(buffer),n=dv.byteLength>=84?dv.getUint32(80,true):0,idx=new Map(),tri=[]
+ function vertex(a){
+  if(a.length!==3||!a.every(Number.isFinite))throw Error('Invalid STL vertex')
+  let k=a.join(',')
+  if(!idx.has(k)){idx.set(k,p.vertices.length);p.vertices.push(mul(a,scale))}
+  tri.push(idx.get(k));if(tri.length===3){p.faces.push(tri);tri=[]}
+ }
+ if(n&&84+50*n===dv.byteLength){
+  for(let i=0;i<n;i++)for(let j=0;j<3;j++)vertex([0,4,8].map(k=>dv.getFloat32(96+i*50+j*12+k,true)))
+ }else for(let m of new TextDecoder().decode(buffer).matchAll(/\bvertex\s+(\S+)\s+(\S+)\s+(\S+)/gi))vertex(m.slice(1).map(Number))
+ if(!p.faces.length||tri.length)throw Error('Invalid STL triangle data')
+ let edges=new Map(),sum=0
+ for(let f of p.faces){
+  for(let i=0;i<3;i++){
+   let a=f[i],b=f[(i+1)%3],key=Math.min(a,b)+','+Math.max(a,b),e=edges.get(key)||[0,0]
+   e[0]++;e[1]+=a<b?1:-1;edges.set(key,e)
+  }
+  let [[x,y,z],[a,b,c],[u,v,w]]=f.map(i=>sub(p.vertices[i],p.vertices[0]))
+  sum+=x*(b*w-c*v)+y*(c*u-a*w)+z*(a*v-b*u)
+ }
+ if(sum&&[...edges.values()].every(([n,b])=>n===2&&!b))p.volume=Math.abs(sum)/6
+ return p
+}
+// Limited text-transmit preview. Cross-check vertex/point and loop links.
+function xt(text){
+ const s=text.replace(/[\r\n]/g,'')
+ if(!s.includes('PARASOLID')||!s.includes('SDL/TYSA_NAME'))throw Error('Unsupported Parasolid text schema')
+ let kinds=new Map(),names=new Map(),density=new Map(),bodies=new Map(),verts=new Map(),links=new Map()
+ for(let [,id,k] of s.matchAll(/79 (?:255 )?\d+ (\d+) SDL\/TYSA_(NAME|DENSITY)/g))
+  for(let m of s.matchAll(/80 (?:255 )?[12] (\d+) \d+ (\d+) 80\d\d /g))if(m[2]===id)kinds.set(m[1],k)
+ for(let m of s.matchAll(/84 (?:255 )?(\d+) (\d+) (?=[A-Za-z_])/g))names.set(m[2],s.slice(m.index+m[0].length,m.index+m[0].length+Math.min(+m[1],200)))
+ for(let [,id,x] of s.matchAll(/83 1 (\d+) ([0-9.e+-]+) 84 6 \d+ kg\/m\^3/g))density.set(id,+x)
+ for(let [,kind,id,key] of s.matchAll(/81 (?:255 )?[12] \d+ \d+ (\d+) (\d+) \d+ \d+ 0 0 (\d+)/g)){
+  if(!kinds.has(kind))continue
+  if(!bodies.has(id))bodies.set(id,part('Body '+id,'X_T preview'))
+  let p=bodies.get(id);p.bodyId=id
+  if(kinds.get(kind)==='NAME'&&names.has(key))p.name=names.get(key)
+  if(kinds.get(kind)==='DENSITY'&&density.has(key))p.rho=density.get(key)
+ }
+ for(let [,i,k,b] of s.matchAll(/(?<!\d)18 (?:255 )?(\d+) \d+ \d+ \d+ \d+ \d+ (\d+) \?(\d+)/g))
+  if(bodies.has(b))verts.set(i,{key:k,p:bodies.get(b)})
+ for(let [,k,i,...xyz] of s.matchAll(/(?=(?<!\d)29 (?:255 )?(\d+) \d+ \d+ (\d+) \d+ \d+ ([.0-9e+-]+) ([.0-9e+-]+) ([.0-9e+-]+)(?= ))/g)){
+  let v=verts.get(i)
+  if(v&&v.key===k&&xyz.every(x=>isFinite(+x)))v.index=v.p.vertices.push(xyz.map(x=>+x*1000))-1
+ }
+ for(let [,id,loop,next,i] of s.matchAll(/(?<!\d)17 (?:255 )?(\d+) \d+ (\d+) (\d+) \d+ (\d+) \d+ \d+ \d+ \d+ [+-]/g)){
+  let v=verts.get(i);if(v?.index!=null)links.set(id,{loop,next,v})
+ }
+ for(let [id,l] of links){
+  let f=[],p=l.v.p,j=id
+  do{let e=links.get(j);if(!e||e.loop!==l.loop||e.v.p!==p)break
+   f.push(e.v.index);links.delete(j);j=e.next
+  }while(j!==id)
+  if(j===id&&f.length>=3)p.faces.push(f)
+ }
+ if(!bodies.size)throw Error('No supported body records')
+ return [...bodies.values()].sort((a,b)=>a.bodyId-b.bodyId)
+}
+function displayMass(p){return p.mass??(p.volume&&p.rho?p.volume*p.rho/1e6:null)}
+function fit(){
+ let lo=[Infinity,Infinity,Infinity],hi=lo.map(x=>-x)
+ parts.forEach((p,i)=>{if(!solo||i===sel)for(let v of p.vertices)world(p,v).forEach((x,k)=>{lo[k]=Math.min(lo[k],x);hi[k]=Math.max(hi[k],x)})})
+ if(!isFinite(lo[0]))return draw()
+ center=mul(add(lo,hi),.5);zoom=.84*Math.min(canvas.clientWidth,canvas.clientHeight)/Math.max(1,...sub(hi,lo));pan=[0,0];draw()
+}
+function draw(){
+ let w=canvas.clientWidth,h=canvas.clientHeight,d=devicePixelRatio
+ canvas.width=w*d;canvas.height=h*d;ctx.scale(d,d)
+ faces=[];points=[]
+ let proj=v=>{let [x,y,z]=turn(turn(sub(v,center),[0,0,yaw]),[pitch,0,0]);return [w/2+pan[0]+x*zoom,h/2+pan[1]-y*zoom,z]}
+ parts.forEach((p,i)=>{
+  if(solo&&i!==sel)return
+  let vs=p.vertices.map((v,k)=>{let a=proj(world(p,v));points.push({i,k,a});return a})
+  p.faces.forEach((f,k)=>{
+   let a=f.map(j=>vs[j])
+   faces.push({i,k,a,z:a.reduce((s,b)=>s+b[2],0)/a.length})
+  })
+ })
+ faces.sort((a,b)=>a.z-b.z)
+ for(let {a,i,k} of faces){
+  let p=parts[i],c=palette[p.tags[k]||p.role]||palette.Unassigned
+  ctx.beginPath();for(let b of a)ctx.lineTo(b[0],b[1]);ctx.closePath()
+  ctx.fillStyle=c+(i===sel?'ce':'72');if(!wire)ctx.fill()
+  ctx.lineWidth=i===sel?1.7:.8;ctx.strokeStyle=i===sel?'#10384e':c;ctx.stroke()
+ }
+ for(let {i,a} of points)if(mode==='pick'&&sel===i||!parts[i].faces.length){
+  ctx.fillStyle='#0c607e';ctx.fillRect(a[0]-2,a[1]-2,4,4)
+ }
+ parts.forEach((p,i)=>{if(solo&&sel!==i)return
+  let prev
+  p.points.forEach(({label,v},k)=>{
+   let [x,y]=proj(world(p,v));ctx.strokeStyle='#b82844';ctx.lineWidth=2
+   if(prev&&k===1&&p.role==='Control'){ctx.beginPath();ctx.moveTo(...prev);ctx.lineTo(x,y);ctx.stroke()}
+   ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fillStyle='white';ctx.fill();ctx.stroke();ctx.fillStyle='#86253a';ctx.font='bold 12px system-ui';ctx.fillText(label,x+6,y-6);prev=[x,y]
+  })
+ })
+}
+function inside(x,y,a){
+ let hit=false
+ for(let i=0,j=a.length-1;i<a.length;j=i++){
+  let [u,v]=a[i],[r,t]=a[j];if((v>y)!==(t>y)&&x<(r-u)*(y-v)/(t-v)+u)hit=!hit
+ }
+ return hit
+}
+function toggle(m){
+ mode=mode===m?'':m
+ for(let id of ['pick','paint'])$(id).classList.toggle('active',mode===id)
+ say(mode==='pick'?'Select a vertex on the active part':mode==='paint'?'Click triangles to apply the selected class':'Select a part in the view or list')
+ draw()
+}
+function click(x,y){
+ let p=current()
+ if(!p)return
+ if(mode==='pick'){
+  let a=points.filter(q=>q.i===sel).map(q=>({...q,d:Math.hypot(x-q.a[0],y-q.a[1])})).sort((a,b)=>a.d-b.d||b.a[2]-a.a[2])[0]
+  if(!a||a.d>20)return say('Choose a highlighted vertex',true)
+  p.points.push({label:$('ptname').value.trim()||'P'+(p.points.length+1),v:p.vertices[a.k].slice()});$('ptname').value='';refresh();return
+ }
+ let f=[...faces].reverse().find(f=>(!mode||f.i===sel)&&inside(x,y,f.a))
+ if(!f)return
+ if(mode==='paint'){if(p.source!=='STL')return say('Attach an STL for triangle tags',true);p.tags[f.k]=$('patch').value}
+ else sel=f.i
+ refresh()
+}
+function refresh(){
+ let p=current();$('form').hidden=!p;$('intro').hidden=!!p
+ $('list').replaceChildren();$('pts').replaceChildren();$('from').replaceChildren();$('to').replaceChildren()
+ $('count').textContent=parts.length+' parts'
+ $('summary').textContent=parts.filter(p=>displayMass(p)==null).length+' without mass · '+parts.filter(p=>!p.vertices.length).length+' without vertices'
+ parts.forEach((a,i)=>{
+  let b=document.createElement('button'),dot=document.createElement('i')
+  dot.style.background=palette[a.role];b.append(dot,document.createTextNode((i+1)+'  '+a.name))
+  if(displayMass(a)==null){let s=document.createElement('span');s.textContent='–';b.append(s)}
+  if(i===sel)b.className='active'
+  b.onclick=()=>{sel=i;toggle('');refresh();if(solo)fit()};$('list').append(b)
+  a.points.forEach(({label},k)=>{
+   if(i===sel){
+    $('from').add(new Option(label,k));let btn=document.createElement('button');btn.textContent=label+' ×'
+    btn.onclick=()=>{p.points.splice(k,1);refresh()};$('pts').append(btn)
+   }else $('to').add(new Option((i+1)+' '+a.name+' / '+label,i+','+k))
+  })
+ })
+ if(p){
+  for(let id of ['name','mat','role','rho','mass'])$(id).value=p[id]??''
+  for(let id of ['xyz','rot'])p[id].forEach((v,i)=>$(id).children[i].value=+v.toFixed(5))
+  $('meta').textContent=p.source+' · '+p.vertices.length+' vertices · '+p.faces.length+(p.source==='STL'?' triangles':' boundary loops · approximate')
+  $('tagcount').textContent=Object.keys(p.tags).length+' tagged triangles'
+  $('estimate').textContent=(p.volume?(p.volume/1000).toFixed(2)+' cm³':'Volume unavailable')+' · '+(displayMass(p)!=null?displayMass(p).toFixed(2)+' g':'Mass unknown')
+ }
+ draw()
+}
+
+for(let id of ['xyz','rot'])for(let i=0;i<3;i++){
+ let n=document.createElement('input');n.type='number';n.step='any';n.setAttribute('aria-label',id+' '+i)
+ n.onchange=()=>{current()[id][i]=Number(n.value);draw()};$(id).append(n)
+}
+for(let id of ['name','mat','role','rho','mass'])$(id).onchange=()=>{
+ let v=$(id).value;current()[id]=['rho','mass'].includes(id)?(+v>0?+v:null):v;refresh()
+}
+$('snap').onclick=()=>{
+ if(!$('from').value||!$('to').value)return say('Pick a point on each of two parts first',true)
+ let p=current(),[i,j]=$('to').value.split(','),b=parts[i]
+ p.xyz=add(p.xyz,sub(world(b,b.points[j].v),world(p,p.points[$('from').value].v)));refresh();say('Points aligned · translation only')
+}
+$('pick').onclick=()=>toggle('pick')
+$('paint').onclick=()=>toggle('paint')
+$('reset').onclick=()=>{current().tags={};refresh()}
+$('remove').onclick=()=>{if(confirm('Remove this part?')){parts.splice(sel,1);sel=parts.length-1;refresh();fit()}}
+$('add').onclick=()=>$('files').click()
+$('open').onclick=()=>$('project').click()
+$('attach').onclick=()=>$('replace').click()
+$('clear').onclick=()=>{if(!parts.length||confirm('Clear assembly? Save a JSON copy first if needed.')){parts=[];demo=false;sel=-1;refresh();say('Import an STL or .x_t file')}}
+$('files').onchange=async e=>{
+ let added=[]
+ try{
+  for(let f of e.target.files){
+   if(/\.x_t$/i.test(f.name))added.push(...xt(await f.text()))
+   else added.push(stl(await f.arrayBuffer(),f.name,+$('units').value))
+  }
+  if(!added.length)return
+  if(demo){parts=[];demo=false}
+  sel=parts.length;parts.push(...added);solo=false;$('solo').classList.remove('active');toggle('');refresh();fit()
+  say(added.some(p=>p.source!=='STL')?'Parasolid preview · curves approximated · check placement and missing parts':'Imported '+added.length+' STL parts')
+ }catch(ex){say(ex.message,true)}finally{e.target.value=''}
+}
+$('replace').onchange=async e=>{
+ let p=current()
+ try{let f=e.target.files[0];if(!f)return
+  let a=stl(await f.arrayBuffer(),f.name,+$('units').value)
+  if((p.points.length||Object.keys(p.tags).length)&&!confirm('Replace geometry and clear mate points and patch labels?'))return
+  Object.assign(p,{vertices:a.vertices,faces:a.faces,source:'STL',volume:a.volume,points:[],tags:{}})
+  refresh();fit();say('STL attached · check common origin and units')
+ }catch(ex){say(ex.message,true)}finally{e.target.value=''}
+}
+$('save').onclick=()=>{
+ let a=document.createElement('a');a.download='aircraft.assembly.json'
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({assembly_version:1,units:'mm',parts})],{type:'application/json'}))
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+$('project').onchange=async e=>{
+ try{let data=JSON.parse(await e.target.files[0].text())
+  let vec=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite)
+  if(data.assembly_version!==1||data.units!=='mm'||!Array.isArray(data.parts)||!data.parts.every(p=>
+   typeof p.name==='string'&&Object.hasOwn(palette,p.role)&&vec(p.xyz)&&vec(p.rot)&&Array.isArray(p.vertices)&&p.vertices.every(vec)&&
+   p.faces.every(f=>f.length>=3&&f.every(k=>Number.isInteger(k)&&k>=0&&k<p.vertices.length))&&
+   p.points.every(q=>typeof q.label==='string'&&vec(q.v))&&p.tags&&[p.volume,p.rho,p.mass].every(x=>x==null||Number.isFinite(x)&&x>0)
+  ))throw Error('Invalid FPVSim assembly')
+  if(!demo&&parts.length&&!confirm('Replace current assembly?'))return
+  parts=data.parts;demo=false;sel=parts.length?0:-1;toggle('');refresh();fit();say('Assembly opened')
+ }catch(ex){say(ex.message,true)}finally{e.target.value=''}
+}
+$('fit').onclick=fit
+$('topView').onclick=()=>{yaw=pitch=0;fit()}
+$('front').onclick=()=>{yaw=0;pitch=-Math.PI/2;fit()}
+$('iso').onclick=()=>{yaw=-.55;pitch=-.82;fit()}
+$('solo').onclick=()=>{solo=!solo;$('solo').classList.toggle('active',solo);fit()}
+$('wire').onclick=()=>{wire=!wire;$('wire').classList.toggle('active',wire);draw()}
+$('zin').onclick=()=>{zoom*=1.3;draw()};$('zout').onclick=()=>{zoom/=1.3;draw()}
+canvas.onwheel=e=>{e.preventDefault();zoom*=e.deltaY<0?1.12:1/1.12;draw()}
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.offsetX,e.offsetY,yaw,pitch,...pan]}
+canvas.onpointermove=e=>{if(!drag)return
+ let [x,y,u,v,a,b]=drag,dx=e.offsetX-x,dy=e.offsetY-y
+ if(e.shiftKey)pan=[a+dx,b+dy];else{yaw=u+dx/140;pitch=v+dy/140}draw()
+}
+canvas.onpointercancel=()=>drag=null
+canvas.onpointerup=e=>{if(drag&&Math.hypot(e.offsetX-drag[0],e.offsetY-drag[1])<5)click(e.offsetX,e.offsetY);drag=null}
+function sample(name,outline,thick,role){
+ let vs=[0,thick].flatMap(z=>outline.map(([x,y])=>[x,y,z]))
+ let fs=[[0,2,1],[0,3,2],[4,5,6],[4,6,7]]
+ for(let i=0;i<4;i++){let j=(i+1)%4;fs.push([i,j,j+4],[i,j+4,i+4])}
+ let p=stl(new TextEncoder().encode(fs.flatMap(f=>f.map(i=>'vertex '+vs[i].join(' '))).join('\n')).buffer,name,1)
+ p.role=role;p.mat='Foam';p.rho=28;return p
+}
+for(let side of [-1,1]){
+ let label=side===1?'Right':'Left'
+ parts.push(sample(label+' wing',[[0,100],[500*side,-100],[500*side,-195],[0,-60]],18,'Envelope'))
+ parts.push(sample(label+' aileron',[[120*side,-99],[490*side,-199],[490*side,-233],[120*side,-133]],10,'Control'))
+}
+sel=0;refresh();say('Demo wing · Import replaces the sample · Files stay local')
+new ResizeObserver(fit).observe(canvas)
+</script></html>

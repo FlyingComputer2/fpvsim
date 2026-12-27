@@ -1,0 +1,35 @@
+{
+  "design_version": 1,
+  "name": "FPVSim Trainer",
+  "materials": {
+    "foam": {"density_kg_m3": 28},
+    "light_foam": {"density_kg_m3": 20}
+  },
+  "envelope": [
+    {
+      "id": "Fuselage", "shape": "pod", "material": "foam",
+      "origin_m": [0.25, 0, 0.035], "length_m": 1.0, "diameter_m": 0.12
+    },
+    {
+      "id": "Wing", "shape": "wing", "material": "foam",
+      "origin_m": [0, 0, 0], "mirror": true, "roll_deg": 0,
+      "span_m": 0.60, "root_m": 0.22, "tip_m": 0.16, "sweep_deg": 4,
+      "dihedral_deg": 3, "naca": "2412",
+      "controls": [{"id": "Aileron", "eta": [0.48, 0.96], "hinge_chord": 0.75}]
+    },
+    {
+      "id": "Tail", "shape": "wing", "material": "light_foam",
+      "origin_m": [-0.55, 0, 0.025], "mirror": true, "roll_deg": 0,
+      "span_m": 0.235, "root_m": 0.14, "tip_m": 0.11, "sweep_deg": 5,
+      "dihedral_deg": 0, "naca": "0010",
+      "controls": [{"id": "Elevator", "eta": [0.10, 0.98], "hinge_chord": 0.70}]
+    },
+    {
+      "id": "Fin", "shape": "wing", "material": "light_foam",
+      "origin_m": [-0.50, 0, 0.025], "mirror": false, "roll_deg": 90,
+      "span_m": 0.20, "root_m": 0.19, "tip_m": 0.09, "sweep_deg": 25,
+      "dihedral_deg": 0, "naca": "0010",
+      "controls": [{"id": "Rudder", "eta": [0.22, 0.98], "hinge_chord": 0.68}]
+    }
+  ]
+}

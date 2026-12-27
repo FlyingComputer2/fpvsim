@@ -1,6 +1,6 @@
 # Aircraft definition
 
-Keep the editable design in OpenVSP. The proposed offline converter opens the
+Author the assembly in the [aircraft editor](editor.md). The separate parametric exporter writes an OpenVSP project. A future offline converter can open the
 .vsp3 project with [ReadVSPFile](https://openvsp.org/pyapi_docs/latest/groups/FileIO.html),
 evaluates geometry and [mass properties](https://openvsp.org/help_docs/latest/MassTab.html),
 and writes a versioned JSON snapshot. The converter is pending. The

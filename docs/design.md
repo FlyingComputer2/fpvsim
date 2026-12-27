@@ -18,7 +18,7 @@ The first runnable test should be simpler still. Drop a body with constant quadr
 | Use JSBSim as an optional development reference | JSBSim supports multidimensional coefficient tables. Low Reynolds numbers alone do not rule it out. Revisit using its dynamics if the custom solver cannot meet the verification targets. Keep comparisons outside the browser build. |
 | Build the C++20 core natively first. Target Emscripten later | Keep rendering, browser APIs, input devices, file access and wall-clock time outside the core. A failing flight should be reproducible without a display or transmitter. |
 | Use `std::thread` in the native host from the start | Run independent flights and test cases concurrently. Keep thread scheduling outside the integrator so each trajectory remains reproducible. |
-| Load a [versioned aircraft snapshot](aircraft.md) | Use OpenVSP as the proposed design source. Resolve geometry and mass properties offline. Keep the runtime classes independent of JsonCpp and OpenVSP. |
+| Load a [versioned aircraft snapshot](aircraft.md) | Author geometry in FPVSim and use OpenVSP for offline analysis. Resolve geometry and mass properties offline. Keep the runtime classes independent of JsonCpp and OpenVSP. |
 
 ### Simulation boundary
 
