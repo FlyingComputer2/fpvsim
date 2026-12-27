@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "name": "Test wing",
+  "mass_kg": 1.2,
+  "cg_m": [-0.05, 0, 0.01],
+  "inertia_kg_m2": {"xx": 0.08, "yy": 0.03, "zz": 0.10, "xy": 0, "xz": -0.002, "yz": 0},
+  "surfaces": [
+    {"id": "left", "stations": [
+      {"leading_edge_m": [0, 0, 0], "chord_m": 0.2, "incidence_rad": 0, "polar_id": "root"},
+      {"leading_edge_m": [-0.04, -0.6, -0.03], "chord_m": 0.15, "incidence_rad": -0.02, "polar_id": "tip"}
+    ]},
+    {"id": "right", "stations": [
+      {"leading_edge_m": [0, 0, 0], "chord_m": 0.2, "incidence_rad": 0, "polar_id": "root"},
+      {"leading_edge_m": [-0.04, 0.6, -0.03], "chord_m": 0.15, "incidence_rad": -0.02, "polar_id": "tip"}
+    ]}
+  ]
+}
