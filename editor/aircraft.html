@@ -4,15 +4,36 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f5f7;color:#17283c;font:14px system-ui}header,nav,.row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}header{background:#112439;padding:13px;color:white}header strong{letter-spacing:1px;font-size:17px}header span{margin-right:auto;color:#b3c8da}button,input,select{border:1px solid #ccd6df;background:white;border-radius:6px;padding:8px;font:inherit;color:#20354b;max-width:100%;min-width:0}button{cursor:pointer;font-weight:550}button:hover,button.active{background:#dbf7ef;color:#07594c;border-color:#39aa94}.primary{background:#087967;color:white;border-color:#087967}main{display:grid;grid-template-columns:210px minmax(0,1fr) 275px;height:calc(100dvh - 64px)}aside{background:white;padding:14px;overflow:auto}h3{font-size:11px;color:#52718a;text-transform:uppercase;letter-spacing:1.4px;margin:8px 0 12px}#list button{display:flex;align-items:center;text-align:left;width:100%;margin:3px 0;gap:8px;overflow-wrap:anywhere;font-size:13px}i{display:block;width:9px;height:9px;border-radius:2px;flex:none}section{position:relative;min-height:0;overflow:hidden;background-color:#eaf0f4;background-image:radial-gradient(#b9c9d5 0.8px,transparent 1px);background-size:18px 18px}canvas{width:100%;height:100%;touch-action:none;display:block}nav,footer{position:absolute;left:12px;right:12px;top:12px}footer{top:auto;bottom:12px;pointer-events:none}footer span{display:inline-block;background:#fffefcde;padding:7px;border-radius:6px}label{display:block;margin:8px 0 4px;color:#496178;font-size:12px}aside input,aside select{width:100%}.row>*{flex:1}.row{flex-wrap:nowrap}hr{border:0;border-top:1px solid #dce4ea;margin:16px 0}small,footer{font-size:12px;color:#455d71;line-height:1.5}small{display:block;margin:7px 0}#status{background:#d7f4ec;color:#115345}#status.error{background:#ffded6;color:#8d281c}#meta{overflow-wrap:anywhere}#list button span{margin-left:auto;color:#966122}#pts button{font-size:12px;margin:2px}#form[hidden]{display:none}
 @media(max-width:850px){main{grid-template-columns:36% 64%;height:auto}section{grid-row:1;grid-column:1/3;height:50dvh}aside{height:47dvh;padding:9px}header span{display:none}header{padding:7px}button,select,input{padding:6px;font-size:12px}nav{left:6px;top:6px}#list button{font-size:11px}}
+html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;font:13px Arial,sans-serif;color:#213749}
+header{background:#122738;padding:12px 18px;gap:9px}header strong{font-style:italic;letter-spacing:-.4px;font-size:21px;display:flex;align-items:center;gap:9px}header span{padding-left:13px;border-left:1px solid #4c5d69}header select,header button{background:#203848;color:#effaff;border-color:#415664}header .primary{background:#64e0cd;color:#123342;border-color:#64e0cd}button{font-weight:500;cursor:pointer}button:hover,button.active{background:#d9f5f3;border-color:#70c7c8;color:#134958}
+main{flex:1;min-height:0;height:auto;grid-template-columns:226px minmax(0,1fr) 280px}
+aside{padding:16px;scrollbar-width:thin}aside:first-child{border-right:1px solid #cdd8df}aside:last-child{border-left:1px solid #cdd8df}
+h3{color:#415c71;letter-spacing:1.2px;margin:6px 0 10px}#list button{background:none;border:1px solid transparent;padding:11px 8px;gap:10px}#list button:hover{background:#eff6fa}#list button.active{background:#def4f4;border-color:#87ccd0}#list button span{color:#526779;font-size:11px}
+section{background:radial-gradient(#acbfcd88 .7px,transparent .9px) 50% 50%/19px 19px,linear-gradient(#edf4f8,#dce7ef)}
+nav{justify-content:center;gap:4px;top:16px}nav button{box-shadow:0 1px 3px #293f5314;padding:8px 11px}
+footer{display:flex;align-items:start;flex-direction:column;gap:5px}footer br{display:none}footer span,#status{background:#f8fcffdd;color:#304e62}#status{border-left:3px solid #008381}
+#readout{margin:14px 0;padding:13px;background:#f0f5f8;border-radius:8px;line-height:1.7}#readout b{font-size:21px;display:block;font-weight:600;letter-spacing:-.7px}#readout small{margin:0}#readout em{font-style:normal;color:#11695a;font-size:11px;font-weight:bold}
+#name{font-weight:600;font-size:15px}#estimate{background:#edf7f6;color:#19595a;padding:9px;border-radius:6px}#pick,#snap{margin-top:7px;width:100%}
+#key{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:9px;font-size:12px;color:#456}#key i{border-radius:50%}
+#badge{position:absolute;bottom:16px;right:15px;font:11px monospace;color:#39536a}
+@media(max-width:1050px){#badge{display:none}main{grid-template-columns:185px minmax(0,1fr) 242px}}
+@media(max-width:850px){main{grid-template-columns:37% 63%;grid-template-rows:47% 53%}section,aside{height:auto}aside{padding:10px}header{padding:8px;gap:5px}header strong{font-size:15px;margin-right:auto}header strong svg{width:22px}nav{top:8px}nav button{padding:6px}footer span:last-child{display:none}footer{bottom:6px}#readout{padding:6px}#list button{font-size:12px;padding:9px 2px;gap:5px}#list button span{display:none}#readout b{font-size:17px}#key{font-size:11px}}
+[hidden]{display:none!important}
+@media(max-width:520px){
+ header{display:grid;grid-template-columns:1fr auto auto;gap:5px}
+ header strong{justify-self:start}
+ header button,header select{min-height:32px}
+ nav{gap:3px}nav button{padding:6px 5px}
+}
 </style>
-<header><strong>FPVSim</strong><span>Aircraft editor</span>
+<header><strong><svg viewBox="0 0 36 28" width="32" height="26"><path fill="#62e4ce" d="M0 3L18 10 36 3 18 27Z"/><path fill="#122738" d="M6 8L18 13 30 8 18 19Z"/></svg>FPVSim</strong><span>Aircraft editor</span>
 <select id="units" aria-label="STL units"><option value="1">STL · mm</option><option value="1000">STL · m</option><option value="25.4">STL · in</option></select>
 <button class="primary" id="add">+ Import</button><button id="open">Open JSON</button><button id="save">Save JSON</button><button id="clear">New</button></header>
 <input type="file" multiple hidden id="files" accept=".stl,.x_t"><input type="file" hidden id="project" accept=".json"><input type="file" hidden id="replace" accept=".stl">
-<main><aside><h3 id="count">Parts</h3><small id="summary"></small><div id="list"></div></aside>
+<main><aside><h3 id="count">Parts</h3><small id="summary"></small><div id="list"></div><div id="readout"></div><h3>Surface classes</h3><div id="key"></div></aside>
 <section><canvas id="view"></canvas>
 <nav><button id="fit">Fit</button><button id="topView">Top</button><button id="front">Front</button><button id="iso">3D</button><button id="solo">Isolate</button><button id="wire">Wire</button><button id="zin">+</button><button id="zout">−</button></nav>
-<footer><span id="status"></span><br><span>Drag to orbit · Shift-drag to pan · Scroll to zoom</span></footer></section>
+<div id="badge">C++ / WASM</div><footer><span id="status"></span><br><span>Drag to orbit · Shift-drag to pan · Scroll to zoom</span></footer></section>
 <aside><h3>Part inspector</h3><small id="intro">Import one STL per part or preview an Onshape Parasolid text file. All processing stays on your device.</small>
 <div id="form" hidden>
 <input id="name" aria-label="Part name"><small id="meta"></small>
@@ -32,9 +53,74 @@
 <script>
 'use strict'
 const $=id=>document.getElementById(id), canvas=$('view'),ctx=canvas.getContext('2d')
-const palette={'Unassigned':'#8294a9','Envelope':'#359c90','Control':'#eb913e','Internal':'#5975ab','Propulsion':'#9c66b1','Electronics':'#be5971'}
+const geometry = new WebAssembly.Instance(new WebAssembly.Module(
+  Uint8Array.from(atob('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'), c=>c.charCodeAt(0)))).exports
+const base=Number(geometry.__heap_base.value)
+function scratch(bytes){
+ const memory=geometry.memory
+ if(bytes>256*1024*1024)throw Error('Mesh too large for the editor')
+ if(base+bytes>memory.buffer.byteLength)
+  memory.grow(Math.ceil((base+bytes-memory.buffer.byteLength)/65536))
+ return memory.buffer
+}
+const centroids=new WeakMap()
+function measure(p){
+ if(p.source!=='STL'){p.volume=null;return p}
+ const n=p.faces.length,m=p.vertices.length
+ if(!p.faces.every(f=>f.length===3))throw Error('STL requires triangular faces')
+ const cap=2**Math.ceil(Math.log2(Math.max(1,n*4)))
+ const xyz=base+32,idx=xyz+m*24,edges=idx+n*12
+ const memory=scratch(edges-base+cap*16)
+ const vs=new Float64Array(memory,xyz,m*3),fs=new Uint32Array(memory,idx,n*3)
+ p.vertices.forEach((v,i)=>vs.set(v,i*3))
+ p.faces.forEach((f,i)=>fs.set(f,i*3))
+ const ok=geometry.measure(xyz,m,idx,n,edges,cap,base)
+ let [vol,...cg]=new Float64Array(memory,base,4)
+ p.volume=ok?vol:null
+ centroids.delete(p)
+ if(ok)centroids.set(p,cg)
+ return p
+}
+function balance(){
+ let total=0,sum=[0,0,0]
+ for(const p of parts){
+  let mass=displayMass(p)
+  if(!mass||!centroids.has(p))return null
+  total+=mass;sum=add(sum,mul(world(p,centroids.get(p)),mass))
+ }
+ return total?mul(sum,1/total):null
+}
+let hits=null
+function renderTriangles(d){
+ const w=canvas.width,h=canvas.height,size=w*h
+ const tris=faces.filter(f=>parts[f.i].source==='STL')
+ const depth=base+size*4,ids=depth+size*4,xyz=ids+size*4+(size%2)*4
+ const colors=xyz+tris.length*72
+ const buffer=scratch(colors-base+tris.length*4)
+ const vertices=new Float64Array(buffer,xyz,9*tris.length),rgb=new Uint32Array(buffer,colors,tris.length)
+ tris.forEach(({a,i,k},j)=>{
+  const p=parts[i]
+  const color=palette[p.tags[k]]||(i===sel&&p.role==='Envelope'?'#43c5cc':palette[p.role])
+  rgb[j]=parseInt(color.slice(1),16)
+  a.forEach(([x,y,z],q)=>vertices.set([x*d,y*d,z],j*9+q*3))
+ })
+ const pixels=new Uint8ClampedArray(buffer,base,size*4)
+ pixels.fill(0)
+ new Float32Array(buffer,depth,size).fill(-Infinity)
+ const index=new Uint32Array(buffer,ids,size)
+ index.fill(0)
+ geometry.render(base,depth,ids,w,h,xyz,colors,tris.length)
+ ctx.putImageData(new ImageData(pixels,w,h),0,0)
+ hits=(x,y)=>tris[index[Math.floor(y*d)*w+Math.floor(x*d)]-1]
+}
+
+const palette={'Unassigned':'#8294a9','Envelope':'#447da2','Control':'#f69c3f','Internal':'#34495d','Propulsion':'#9c66b1','Electronics':'#638793'}
 for(let id of ['role','patch'])for(let k in palette)$(id).add(new Option(k,k))
 $('patch').value='Envelope'
+for(const [name,color] of Object.entries(palette)){
+ let dot=document.createElement('i');dot.style.background=color
+ $('key').append(dot,document.createTextNode(name))
+}
 const add=(a,b)=>a.map((v,i)=>v+b[i]), sub=(a,b)=>a.map((v,i)=>v-b[i]), mul=(a,s)=>a.map(v=>v*s)
 function turn([x,y,z],[a,b,c]){
  let u=Math.cos(a),v=Math.sin(a);[y,z]=[u*y-v*z,v*y+u*z]
@@ -57,17 +143,7 @@ function stl(buffer,name,scale){
   for(let i=0;i<n;i++)for(let j=0;j<3;j++)vertex([0,4,8].map(k=>dv.getFloat32(96+i*50+j*12+k,true)))
  }else for(let m of new TextDecoder().decode(buffer).matchAll(/\bvertex\s+(\S+)\s+(\S+)\s+(\S+)/gi))vertex(m.slice(1).map(Number))
  if(!p.faces.length||tri.length)throw Error('Invalid STL triangle data')
- let edges=new Map(),sum=0
- for(let f of p.faces){
-  for(let i=0;i<3;i++){
-   let a=f[i],b=f[(i+1)%3],key=Math.min(a,b)+','+Math.max(a,b),e=edges.get(key)||[0,0]
-   e[0]++;e[1]+=a<b?1:-1;edges.set(key,e)
-  }
-  let [[x,y,z],[a,b,c],[u,v,w]]=f.map(i=>sub(p.vertices[i],p.vertices[0]))
-  sum+=x*(b*w-c*v)+y*(c*u-a*w)+z*(a*v-b*u)
- }
- if(sum&&[...edges.values()].every(([n,b])=>n===2&&!b))p.volume=Math.abs(sum)/6
- return p
+ return measure(p)
 }
 // Limited text-transmit preview. Cross-check vertex/point and loop links.
 function xt(text){
@@ -109,10 +185,15 @@ function fit(){
  let lo=[Infinity,Infinity,Infinity],hi=lo.map(x=>-x)
  parts.forEach((p,i)=>{if(!solo||i===sel)for(let v of p.vertices)world(p,v).forEach((x,k)=>{lo[k]=Math.min(lo[k],x);hi[k]=Math.max(hi[k],x)})})
  if(!isFinite(lo[0]))return draw()
- center=mul(add(lo,hi),.5);zoom=.84*Math.min(canvas.clientWidth,canvas.clientHeight)/Math.max(1,...sub(hi,lo));pan=[0,0];draw()
+ center=mul(add(lo,hi),.5);zoom=.84/Math.max(1/canvas.clientWidth,...[0,1].map(k=>{
+  let extent=0
+  parts.forEach((p,i)=>{if(!solo||i===sel)for(let v of p.vertices)extent=Math.max(extent,Math.abs(turn(turn(sub(world(p,v),center),[0,0,yaw]),[pitch,0,0])[k]))})
+  return 2*extent/Math.max(1,k?canvas.clientHeight-90:canvas.clientWidth)
+ }));pan=[0,0];draw()
 }
 function draw(){
- let w=canvas.clientWidth,h=canvas.clientHeight,d=devicePixelRatio
+ let w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(devicePixelRatio,2)
+ if(!w||!h)return
  canvas.width=w*d;canvas.height=h*d;ctx.scale(d,d)
  faces=[];points=[]
  let proj=v=>{let [x,y,z]=turn(turn(sub(v,center),[0,0,yaw]),[pitch,0,0]);return [w/2+pan[0]+x*zoom,h/2+pan[1]-y*zoom,z]}
@@ -124,12 +205,22 @@ function draw(){
    faces.push({i,k,a,z:a.reduce((s,b)=>s+b[2],0)/a.length})
   })
  })
+ hits=null
+ if(!wire&&faces.some(f=>parts[f.i].source==='STL'))renderTriangles(d)
  faces.sort((a,b)=>a.z-b.z)
  for(let {a,i,k} of faces){
+  if(!wire&&parts[i].source==='STL')continue
   let p=parts[i],c=palette[p.tags[k]||p.role]||palette.Unassigned
   ctx.beginPath();for(let b of a)ctx.lineTo(b[0],b[1]);ctx.closePath()
   ctx.fillStyle=c+(i===sel?'ce':'72');if(!wire)ctx.fill()
   ctx.lineWidth=i===sel?1.7:.8;ctx.strokeStyle=i===sel?'#10384e':c;ctx.stroke()
+ }
+ const cg=balance()
+ if(cg&&!solo){
+  const [x,y]=proj(cg)
+  ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,8,0,Math.PI*2);ctx.fillStyle='#172f40';ctx.fill();ctx.stroke()
+  ctx.fillStyle='white'
+  for(let a of [0,Math.PI]){ctx.beginPath();ctx.moveTo(x,y);ctx.arc(x,y,7,a,a+Math.PI/2);ctx.fill()}
  }
  for(let {i,a} of points)if(mode==='pick'&&sel===i||!parts[i].faces.length){
   ctx.fillStyle='#0c607e';ctx.fillRect(a[0]-2,a[1]-2,4,4)
@@ -152,6 +243,8 @@ function inside(x,y,a){
 }
 function toggle(m){
  mode=mode===m?'':m
+ if(mode==='pick')$('pick').textContent='Done picking'
+ else $('pick').textContent='Pick vertex'
  for(let id of ['pick','paint'])$(id).classList.toggle('active',mode===id)
  say(mode==='pick'?'Select a vertex on the active part':mode==='paint'?'Click triangles to apply the selected class':'Select a part in the view or list')
  draw()
@@ -164,7 +257,8 @@ function click(x,y){
   if(!a||a.d>20)return say('Choose a highlighted vertex',true)
   p.points.push({label:$('ptname').value.trim()||'P'+(p.points.length+1),v:p.vertices[a.k].slice()});$('ptname').value='';refresh();return
  }
- let f=[...faces].reverse().find(f=>(!mode||f.i===sel)&&inside(x,y,f.a))
+ let f=hits?.(x,y)??[...faces].reverse().find(f=>(wire||parts[f.i].source!=='STL')&&inside(x,y,f.a))
+ if(mode==='paint'&&f&&f.i!==sel)return say('Select that part before painting its faces',true)
  if(!f)return
  if(mode==='paint'){if(p.source!=='STL')return say('Attach an STL for triangle tags',true);p.tags[f.k]=$('patch').value}
  else sel=f.i
@@ -173,12 +267,16 @@ function click(x,y){
 function refresh(){
  let p=current();$('form').hidden=!p;$('intro').hidden=!!p
  $('list').replaceChildren();$('pts').replaceChildren();$('from').replaceChildren();$('to').replaceChildren()
+ const total=parts.reduce((s,p)=>s+(displayMass(p)||0),0)
+ const cg=balance()
+ $('readout').innerHTML='<em>'+(parts.some(p=>displayMass(p)==null)?'KNOWN MASS':'ASSEMBLY MASS')+'</em><b>'+total.toFixed(1)+' g</b><small>'+(cg?'CG · XYZ in mm<br>'+cg.map(x=>x.toFixed(1)).join(' / '):'CG unavailable')+'</small>'
  $('count').textContent=parts.length+' parts'
- $('summary').textContent=parts.filter(p=>displayMass(p)==null).length+' without mass · '+parts.filter(p=>!p.vertices.length).length+' without vertices'
+ const missing=parts.filter(p=>displayMass(p)==null).length,empty=parts.filter(p=>!p.vertices.length).length
+ $('summary').textContent=missing||empty?missing+' without mass · '+empty+' without vertices':parts.length?'All parts have mass data':'No parts imported'
  parts.forEach((a,i)=>{
   let b=document.createElement('button'),dot=document.createElement('i')
   dot.style.background=palette[a.role];b.append(dot,document.createTextNode((i+1)+'  '+a.name))
-  if(displayMass(a)==null){let s=document.createElement('span');s.textContent='–';b.append(s)}
+  {let s=document.createElement('span');s.textContent=displayMass(a)==null?'–':displayMass(a).toFixed(1)+'g';b.append(s)}
   if(i===sel)b.className='active'
   b.onclick=()=>{sel=i;toggle('');refresh();if(solo)fit()};$('list').append(b)
   a.points.forEach(({label},k)=>{
@@ -217,7 +315,7 @@ $('remove').onclick=()=>{if(confirm('Remove this part?')){parts.splice(sel,1);se
 $('add').onclick=()=>$('files').click()
 $('open').onclick=()=>$('project').click()
 $('attach').onclick=()=>$('replace').click()
-$('clear').onclick=()=>{if(!parts.length||confirm('Clear assembly? Save a JSON copy first if needed.')){parts=[];demo=false;sel=-1;refresh();say('Import an STL or .x_t file')}}
+$('clear').onclick=()=>{if(!parts.length||confirm('Clear assembly? Save a JSON copy first if needed.')){parts=[];demo=false;sel=-1;solo=false;$('solo').classList.remove('active');toggle('');refresh();say('Import an STL or .x_t file')}}
 $('files').onchange=async e=>{
  let added=[]
  try{
@@ -226,6 +324,7 @@ $('files').onchange=async e=>{
    else added.push(stl(await f.arrayBuffer(),f.name,+$('units').value))
   }
   if(!added.length)return
+  if(demo&&parts.length&&!confirm('Replace the demo with imported parts?'))return
   if(demo){parts=[];demo=false}
   sel=parts.length;parts.push(...added);solo=false;$('solo').classList.remove('active');toggle('');refresh();fit()
   say(added.some(p=>p.source!=='STL')?'Parasolid preview · curves approximated · check placement and missing parts':'Imported '+added.length+' STL parts')
@@ -237,7 +336,7 @@ $('replace').onchange=async e=>{
   let a=stl(await f.arrayBuffer(),f.name,+$('units').value)
   if((p.points.length||Object.keys(p.tags).length)&&!confirm('Replace geometry and clear mate points and patch labels?'))return
   Object.assign(p,{vertices:a.vertices,faces:a.faces,source:'STL',volume:a.volume,points:[],tags:{}})
-  refresh();fit();say('STL attached · check common origin and units')
+  measure(p);refresh();fit();say('STL attached · check common origin and units')
  }catch(ex){say(ex.message,true)}finally{e.target.value=''}
 }
 $('save').onclick=()=>{
@@ -251,16 +350,18 @@ $('project').onchange=async e=>{
   if(data.assembly_version!==1||data.units!=='mm'||!Array.isArray(data.parts)||!data.parts.every(p=>
    typeof p.name==='string'&&Object.hasOwn(palette,p.role)&&vec(p.xyz)&&vec(p.rot)&&Array.isArray(p.vertices)&&p.vertices.every(vec)&&
    p.faces.every(f=>f.length>=3&&f.every(k=>Number.isInteger(k)&&k>=0&&k<p.vertices.length))&&
-   p.points.every(q=>typeof q.label==='string'&&vec(q.v))&&p.tags&&[p.volume,p.rho,p.mass].every(x=>x==null||Number.isFinite(x)&&x>0)
+   p.points.every(q=>typeof q.label==='string'&&vec(q.v))&&p.tags&&typeof p.tags==='object'&&Object.values(p.tags).every(t=>Object.hasOwn(palette,t))&&[p.volume,p.rho,p.mass].every(x=>x==null||Number.isFinite(x)&&x>0)
   ))throw Error('Invalid FPVSim assembly')
-  if(!demo&&parts.length&&!confirm('Replace current assembly?'))return
+  if(parts.length&&!confirm('Replace current assembly?'))return
+  data.parts.forEach(measure)
+  solo=false;$('solo').classList.remove('active')
   parts=data.parts;demo=false;sel=parts.length?0:-1;toggle('');refresh();fit();say('Assembly opened')
  }catch(ex){say(ex.message,true)}finally{e.target.value=''}
 }
 $('fit').onclick=fit
 $('topView').onclick=()=>{yaw=pitch=0;fit()}
 $('front').onclick=()=>{yaw=0;pitch=-Math.PI/2;fit()}
-$('iso').onclick=()=>{yaw=-.55;pitch=-.82;fit()}
+$('iso').onclick=()=>{yaw=-.42;pitch=-.79;fit()}
 $('solo').onclick=()=>{solo=!solo;$('solo').classList.toggle('active',solo);fit()}
 $('wire').onclick=()=>{wire=!wire;$('wire').classList.toggle('active',wire);draw()}
 $('zin').onclick=()=>{zoom*=1.3;draw()};$('zout').onclick=()=>{zoom/=1.3;draw()}
@@ -272,18 +373,34 @@ canvas.onpointermove=e=>{if(!drag)return
 }
 canvas.onpointercancel=()=>drag=null
 canvas.onpointerup=e=>{if(drag&&Math.hypot(e.offsetX-drag[0],e.offsetY-drag[1])<5)click(e.offsetX,e.offsetY);drag=null}
-function sample(name,outline,thick,role){
- let vs=[0,thick].flatMap(z=>outline.map(([x,y])=>[x,y,z]))
- let fs=[[0,2,1],[0,3,2],[4,5,6],[4,6,7]]
- for(let i=0;i<4;i++){let j=(i+1)%4;fs.push([i,j,j+4],[i,j+4,i+4])}
- let p=stl(new TextEncoder().encode(fs.flatMap(f=>f.map(i=>'vertex '+vs[i].join(' '))).join('\n')).buffer,name,1)
- p.role=role;p.mat='Foam';p.rho=28;return p
+// Closed lofts with shared vertex indices. Each ring has the same winding.
+function loft(name,rings,role,mat,rho,mass=null){
+ const p=part(name,'STL'),n=rings[0].length,last=(rings.length-1)*n
+ Object.assign(p,{role,mat,rho,mass,vertices:rings.flat()})
+ for(let k=0;k<last;k+=n)for(let j=0;j<n;j++){
+  let a=k+j,b=k+(j+1)%n
+  p.faces.push([a,b,b+n],[a,b+n,a+n])
+ }
+ for(let k=1;k<n-1;k++)p.faces.push([0,k+1,k],[last,last+k,last+k+1])
+ parts.push(measure(p))
 }
-for(let side of [-1,1]){
- let label=side===1?'Right':'Left'
- parts.push(sample(label+' wing',[[0,100],[500*side,-100],[500*side,-195],[0,-60]],18,'Envelope'))
- parts.push(sample(label+' aileron',[[120*side,-99],[490*side,-199],[490*side,-233],[120*side,-133]],10,'Control'))
+function demoWing(){
+ for(let side of [-1,1]){
+  const label=side<0?'Port':'Starboard'
+  const ring=(x,front,back,h,z)=>[[front,0],[front-6,h*.58],[front-(front-back)*.28,h],[back,h*.2],[back,-h*.25],[front-12,-h*.48]].map(([y,t])=>[side*x,y,z+t])
+  loft(label+' wing',[ring(0,176,-116,24,0),ring(420,-20,-182,15,20),ring(600,-109,-209,9,32)],'Envelope','EPP foam',28)
+  loft(label+' elevon',[ring(150,-143,-194,6,7),ring(588,-210,-241,4,31)],'Control','Balsa',115)
+  loft(label+' winglet',[[[590*side,-95,26],[605*side,-95,26],[605*side,-240,26],[590*side,-240,26]],[[630*side,-188,156],[636*side,-188,156],[636*side,-247,156],[630*side,-247,156]]],'Envelope','EPP foam',28)
+ }
+ function pod(name,rings,role,mat,mass){
+  loft(name,rings.map(([y,w,h,z])=>Array.from({length:16},(_,i)=>[w*Math.cos(i*Math.PI/8),y,z+h*Math.sin(i*Math.PI/8)])),role,mat,null,mass)
+ }
+ pod('Center pod',[[-222,13,12,4],[-75,55,38,14],[120,60,48,5],[211,36,32,0],[235,14,13,0]],'Internal','Foam shell',94)
+ pod('FPV canopy',[[10,15,10,44],[95,36,23,47],[163,23,13,35]],'Electronics','Polycarbonate',32)
+ pod('Motor',[[ -267,17,17,4],[-223,17,17,4]],'Propulsion','Motor assembly',61)
 }
-sel=0;refresh();say('Demo wing · Import replaces the sample · Files stay local')
+demoWing()
+sel=0;refresh();$('iso').click();say('Demo wing · Import to start your own assembly')
 new ResizeObserver(fit).observe(canvas)
 </script></html>
+

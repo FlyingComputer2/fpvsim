@@ -8,6 +8,32 @@ Open [aircraft.html](../editor/aircraft.html) locally. No server or external scr
 4. Pick mate vertices on two parts. Choose the moving part and the point pair, then snap. This applies a translation once. No persistent constraint is created. Set rotation first. The first two points of a Control show its hinge axis.
 5. Save JSON to preserve geometry, placements, labels and local mate points. Open JSON restores it. This assembly file is separate from the solver snapshot.
 
+## WebAssembly build
+
+Edit [ui.html](../editor/ui.html) and [geometry.cpp](../editor/geometry.cpp).
+Rebuild the standalone HTML with Python 3, Clang with wasm32 support and the
+matching wasm-ld on PATH. Set CXX if the compiler is versioned. The browser
+test requires Playwright with Chromium. CHROMIUM can point to a local executable.
+
+```sh
+python3 editor/build.py
+python3 tests/editor_browser.py
+```
+
+The C++20 module calculates closed triangle mesh volumes and local centroids.
+It also rasterizes solid triangles into a depth buffer and returns face IDs for
+picking. The JavaScript host owns files, assembly state, transforms, controls,
+wireframe and the Parasolid preview. Each call borrows a scratch region above
+the module heap base. The editor uses one synchronous instance, independent
+of the threaded simulator. It needs no WebAssembly runtime download or server
+headers. Use modest mesh sizes. The software renderer redraws during orbit.
+
+The black and white target marks the assembly CG. Each part is treated as
+uniform, even when overriding its mass. Volumes are recomputed on load.
+An unavailable centroid or missing mass suppresses the assembly CG. The
+display shows the known subtotal when mass is missing. No overlap subtraction
+is performed. The demo is illustrative and its component masses are estimates.
+
 ## Parasolid text preview
 
 Experimental support targets Onshape text transmit data with name and density attributes. The preview follows vertex and loop records and draws chords between endpoints. Curvature, holes, transformed assembly instances and analytic surfaces may be missing or wrong. Some bodies have no recoverable vertices. Use the preview for inspection only. Attach an STL with the same origin and correct units to replace each preview before selecting triangles or estimating volume. Binary Parasolid is unsupported.
