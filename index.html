@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FPVSim · Aircraft editor</title>
+  <script>
+    const editor = new URL('editor/aircraft.html', location.href);
+    editor.search = location.search;
+    editor.hash = location.hash;
+    location.replace(editor.href);
+  </script>
+</head>
+<body>
+  <a href="editor/aircraft.html">Open the FPVSim aircraft editor</a>
+</body>
+</html>
